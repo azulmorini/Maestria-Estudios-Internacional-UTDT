@@ -640,7 +640,7 @@ const DEADLINES = [
  {d:"2026-11-19",txt:"Presentación grupal (19 o 26 nov)",id:"EI12"},
  {d:"2026-12-01",txt:"Trabajo final, del 1 al 7 de diciembre",id:"EI42"},
  {d:"2026-12-11",txt:"Proyecto de cooperación, hasta el 11 de diciembre",id:"EI27"},
- {d:"2027-01-25",txt:"Ensayo individual, hasta el 25 de enero",id:"EI12"}
+ {d:"2027-01-25",tipo:"Examen",corto:"PECAS",txt:"Examen final de PECAS: ensayo individual, hasta el 25 de enero",id:"EI12"}
 ];
 const PLAN = {
  total:18,
@@ -995,17 +995,17 @@ function viewLecturas(){
 const cap=x=>x[0].toUpperCase()+x.slice(1);
 function calEvents(){const ev=[];
   SUBJECTS.forEach(s=>s.classes.forEach((c,i)=>{if(c.d)ev.push({d:c.d,type:"cls",s,i,c})}));
-  DEADLINES.forEach(x=>{const s=sub(x.id);ev.push({d:x.d,type:"dl",s,txt:x.txt})});
+  DEADLINES.forEach(x=>{const s=sub(x.id);ev.push({d:x.d,type:"dl",s,txt:x.txt,tipo:x.tipo||"Entrega",corto:x.corto})});
   CRONO.filter(x=>x.tipo==="evento"||x.tipo==="hibrida").forEach(x=>ev.push({d:x.d,type:x.tipo==="evento"?"evt":"hib",s:x.id?sub(x.id):null,txt:x.txt}));
   return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.type==="dl")-(b.type==="dl"))}
 const mKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
 const modCls=m=>/virtual/i.test(m||"")?"virt":/h[ií]brida/i.test(m||"")?"hib":"";
 const dayInfo=ds=>CRONO.find(x=>x.d===ds&&(x.tipo==="feriado"||x.tipo==="examen"))||(enVaca(ds)?{d:ds,tipo:"vacaciones",txt:"Vacaciones. Las clases se retoman el lunes 1 de marzo de 2027."}:undefined);
 function evCls(e){return e.type==="dl"?"dl":e.type==="evt"?"evt":e.type==="hib"?"hib":modCls(e.c.mod)}
-function evLabel(e){return e.type==="dl"?`Entrega · ${e.s?e.s.short:""}`:e.type==="evt"||e.type==="hib"?e.txt:`Clase ${e.i+1} · ${e.s.short}`}
+function evLabel(e){return e.type==="dl"?`${e.tipo} · ${e.corto||(e.s?e.s.short:"")}`:e.type==="evt"||e.type==="hib"?e.txt:`Clase ${e.i+1} · ${e.s.short}`}
 function evCard(e){const col=e.s?e.s.color:"var(--line)";
   if(e.type==="evt"||e.type==="hib")return `<div class="evcard" style="cursor:default"><span class="sw" style="background:var(${e.type==="evt"?"--c-evt":"--c-hib"})"></span><span style="min-width:0"><span class="when">${e.type==="evt"?"Evento":"Híbrida"} · ${fmtD(e.d)}</span><h4>${esc(e.txt)}</h4></span></div>`;
-  if(e.type==="dl")return `<button class="evcard" type="button" data-sub="${e.s?e.s.id:""}"><span class="sw" style="background:transparent;border:1.5px dashed var(--ink)"></span><span style="min-width:0"><span class="when">Entrega · ${fmtD(e.d)}</span><h4>${esc(e.txt)}</h4><span class="sub">${esc(e.s?e.s.name:"")}</span></span></button>`;
+  if(e.type==="dl")return `<button class="evcard" type="button" data-sub="${e.s?e.s.id:""}"><span class="sw" style="background:transparent;border:1.5px dashed var(--ink)"></span><span style="min-width:0"><span class="when">${e.tipo} · ${fmtD(e.d)}</span><h4>${esc(e.txt)}</h4><span class="sub">${esc(e.s?e.s.name:"")}</span></span></button>`;
   const lec=(e.c.t||[]).map(t=>t.replace(/^D:/,"")),mc=modCls(e.c.mod),di=dayInfo(e.d);
   const links=mc==="hib"&&e.s.aula?`Aula ${esc(e.s.aula)}`:mc==="virt"?(e.s.zoom?`<a href="${e.s.zoom}" target="_blank" rel="noopener">Entrar al Zoom</a>`:e.s.zoomTxt?`Zoom: ${esc(e.s.zoomTxt)}`:""):"";
   return `<button class="evcard" type="button" data-sub="${e.s.id}" data-cls="${e.i}"><span class="sw" style="background:${mc?`var(--c-${mc==="virt"?"virt":"hib"})`:col}"></span><span style="min-width:0">
